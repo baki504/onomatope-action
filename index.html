@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>わおん！しっぺい太郎</title>
+<meta name="claude:search" content="A Japanese side-scrolling pixel-art action game in 2.5D with shallow depth of field. The player is a white spirit dog from folklore who reads the onomatopoeia floating above enemies and answers with the matching attack word. Three stages follow a river from an autumn shrine town through night rain to snowy mountains, each with a boss, with synthesized Japanese music and sound effects. Keyboard, gamepad or touch.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=RocknRoll+One&family=Reggae+One&family=DotGothic16&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#2a2140;--paper:#fffdf4;--red:#c2241c;--gold:#ffe14a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#30285a;color:var(--paper);font:16px/1.6 DotGothic16,"Hiragino Sans",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#hp{position:fixed;left:20px;top:18px;display:flex;gap:6px}
+#hp i{width:26px;height:24px;background:radial-gradient(ellipse 8px 7px at 50% 68%,#fff 95%,#0000),radial-gradient(circle 3.5px at 16% 42%,#fff 95%,#0000),radial-gradient(circle 3.8px at 38% 19%,#fff 95%,#0000),radial-gradient(circle 3.8px at 62% 19%,#fff 95%,#0000),radial-gradient(circle 3.5px at 84% 42%,#fff 95%,#0000);filter:drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 0 1px var(--ink))}
+#hp i.no{opacity:.28}
+#boss:not([hidden])~#toast{top:auto;bottom:104px}#toast{text-wrap:balance;position:fixed;top:58px;left:50%;transform:translate(-50%,12px);width:max-content;max-width:min(94vw,1040px);padding:10px 26px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;font-size:clamp(20px,2.3vw,30px);line-height:1.45;text-align:center;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#boss{position:fixed;top:20px;left:50%;transform:translateX(-50%);width:min(56vw,640px);display:flex;align-items:center;gap:12px;text-shadow:0 2px 0 var(--ink)}
+#boss b{font:22px "Reggae One",sans-serif;white-space:nowrap}
+#boss div{flex:1;height:14px;background:var(--ink);border:2px solid var(--paper)}#bar{display:block;height:100%;background:#e8483a;transition:width .3s}
+#acts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.atk{position:relative;min-width:104px;height:58px;padding:0 12px;background:var(--paper);color:var(--c);border:3px solid var(--ink);border-radius:14px;font:24px/1 "RocknRoll One",sans-serif;white-space:nowrap}
+.atk small{position:absolute;top:-13px;left:-7px;min-width:24px;padding:3px 6px;background:var(--ink);color:#fff;border-radius:7px;font:14px/1.2 DotGothic16,sans-serif}
+.use{animation:u .2s}.r1{animation:u .25s}.r2{animation:good .6s}.r0{animation:bad .4s}
+@keyframes u{40%{transform:translateY(5px)}}@keyframes good{0%,60%{background:var(--gold);transform:scale(1.18) rotate(-3deg)}}@keyframes bad{0%,70%{background:#8d889c}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.pad{position:fixed;bottom:16px;display:none;gap:10px}.pad button{width:64px;height:64px;background:#2a2140b0;border:3px solid var(--paper);border-radius:16px;font-size:18px;padding:0}
+#padL{left:14px}#padR{right:14px}
+#panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#1c143470}
+[hidden]{display:none!important}
+#big{margin:0;font:400 clamp(38px,8vw,104px)/1.1 "Reggae One","Hiragino Kaku Gothic StdN",sans-serif;color:var(--paper);-webkit-text-stroke:.16em var(--red);paint-order:stroke fill;text-wrap:balance}
+#big span{display:inline-block}#msg{text-wrap:balance;margin:0;font-size:clamp(19px,2.4vw,28px);white-space:pre-line;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink)}
+#go{margin-top:8px;padding:12px 34px;background:var(--gold);color:var(--ink);border:4px solid var(--ink);border-radius:16px;font:24px "RocknRoll One",sans-serif}#go:hover{background:#fff}
+#keys{position:absolute;bottom:18px;margin:0;font-size:19px;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink)}
+body[data-mode=title] #panel{justify-content:flex-start;padding-top:9vh;background:none}
+body:not([data-mode=title]) #keys,body:is([data-mode=clear],[data-mode=over]) :is(#acts,.pad,#toast),body[data-mode=title] :is(#hp,#acts,.pad,#toast){display:none}
+#stages{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#stages button{min-height:44px;padding:4px 16px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;font-size:18px}#stages button:hover{background:var(--gold)}
+#vols{display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:center;padding:4px 18px;background:#2a2140b8;border-radius:12px;font-size:18px}#vols label{display:flex;align-items:center;gap:10px;min-height:44px}input[type=range]{width:130px;height:30px;accent-color:var(--gold);touch-action:auto}
+body[data-mode=clear] #vols,body:not([data-mode=title]) #stages{display:none}
+#card{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;background:linear-gradient(#0000,#1c1434c0 30% 70%,#0000);padding:16px}#card.go{animation:card 3.3s both}#card *{margin:0}#cardno{font-size:26px}#cardname{font:400 clamp(38px,7vw,84px)/1.25 "Reggae One",sans-serif;-webkit-text-stroke:.14em var(--red);paint-order:stroke fill}#cardlead{font-size:clamp(19px,2.3vw,26px);text-wrap:balance}
+@keyframes card{0%{opacity:0}12%,78%{opacity:1}100%{opacity:0}}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:22px}
+@media(pointer:coarse){#keys{display:none}#boss:not([hidden])~#toast{bottom:auto;top:92px}.pad{display:flex}.atk small{display:none}#acts{bottom:92px;left:auto;right:14px;transform:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.atk{min-width:84px;opacity:.92}}
+@media(max-width:620px){#toast{font-size:20px;padding:8px 14px}#boss{top:54px;width:86vw}#acts{gap:6px}}
+@media(prefers-reduced-motion:reduce){.atk{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="ゲーム画面"></canvas>
+<div id="hp" role="img"></div>
+<div id="boss" hidden><b id="bossname"></b><div><span id="bar"></span></div></div>
+<div id="toast" role="status"></div>
+<div id="padL" class="pad"><button data-k="l" aria-label="左">◀</button><button data-k="r" aria-label="右">▶</button></div>
+<div id="padR" class="pad"><button data-k="dodge">よける</button><button data-k="jump">とぶ</button></div>
+<div id="acts">
+<button class="atk" data-k="dokan" tabindex="-1" style="--c:#c2241c"><small>J</small>ドカン</button>
+<button class="atk" data-k="zuba" tabindex="-1" style="--c:#1667b8"><small>K</small>ズバッ</button>
+<button class="atk" data-k="byu" tabindex="-1" style="--c:#0f7560"><small>L</small>ビュー</button>
+<button class="atk" data-k="tsun" tabindex="-1" style="--c:#c42c69"><small>;</small>ツン</button>
+</div>
+<div id="panel" hidden><h1 id="big"><span>わおん！</span><wbr><span>しっぺい太郎</span></h1><p id="msg">音を食べる怪物から、町のことばを取りもどせ</p><button id="go">はじめる</button><div id="stages"></div><div id="vols"><label>音楽 <input id="vbgm" type="range" min="0" max="100"></label><label>効果音 <input id="vse" type="range" min="0" max="100"></label></div><p id="keys">移動 ← →　ジャンプ Space　よける Shift<br>攻撃 J K L ;（または Z X C V）　休む Esc　音 M</p></div>
+<div id="card" hidden><p id="cardno"></p><h2 id="cardname"></h2><p id="cardlead"></p></div>
+<div id="load">ソワソワ…</div>
+<script src="js/three.min.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/sprites2.js"></script>
+<script src="js/words.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/flow.js"></script>
+</body>
+</html>
